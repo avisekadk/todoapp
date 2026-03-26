@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Todo; 
+use App\Models\Todo;
 use Illuminate\Http\Request;
 
 class TodoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
 
-        $todos = Todo::all(); 
+        $todos = $request->user()->todos()->latest()->get();
 
         return response()->json([
             'todos' => $todos
@@ -22,14 +22,13 @@ class TodoController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
         ]);
 
-
-        $todo = Todo::create([
+        $todo = $request->user()->todos()->create([
             'title' => $request->title,
             'description' => $request->description,
             'completed' => false,
-            'user_id' => 1 
         ]);
 
         return response()->json([
